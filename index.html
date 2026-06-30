@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debt & Credit Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Debt & Credit Manager</h1>
+            <p class="header-subtitle">Track your borrowings, lendings, payments, and interest calculations</p>
+        </header>
+
+        <div class="dashboard">
+            <div class="stat-card success">
+                <div class="stat-label">Total Credit (Lent)</div>
+                <div class="stat-value" id="totalCredit">₹0.00</div>
+                <div class="stat-change">Amount you lent out</div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-label">Total Debit (Borrowed)</div>
+                <div class="stat-value" id="totalDebit">₹0.00</div>
+                <div class="stat-change">Amount you borrowed</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-label">Pending Payments</div>
+                <div class="stat-value" id="pendingAmount">₹0.00</div>
+                <div class="stat-change">Unpaid transactions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Interest</div>
+                <div class="stat-value" id="totalInterest">₹0.00</div>
+                <div class="stat-change">Calculated interest</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="form-section">
+                <h2>Add Transaction</h2>
+                <div class="success-message" id="successMessage">Transaction added successfully!</div>
+                
+                <form id="transactionForm">
+                    <div class="form-group">
+                        <label>Transaction Type</label>
+                        <select id="transType" required>
+                            <option value="">Select Type</option>
+                            <option value="debit">Debit (Borrowed)</option>
+                            <option value="credit">Credit (Lent)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Amount (₹)</label>
+                        <input type="number" id="amount" placeholder="Enter amount" min="0" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>From/To (Person Name)</label>
+                        <input type="text" id="personName" placeholder="Enter person name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date & Time</label>
+                        <input type="datetime-local" id="transDateTime" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Interest</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="hasInterest">
+                                <label for="hasInterest">With Interest</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="interestGroup" style="display: none;">
+                        <label>Interest Rate (%)</label>
+                        <input type="number" id="interestRate" placeholder="Enter interest rate" min="0" step="0.01">
+                    </div>
+
+                    <div class="form-group" id="interestDurationGroup" style="display: none;">
+                        <label>Duration (Months)</label>
+                        <input type="number" id="interestDuration" placeholder="Enter duration" min="0" step="0.1">
+                    </div>
+
+                    <div class="interest-calc" id="interestCalc" style="display: none;">
+                        <p>Principal: <span id="calcPrincipal">₹0.00</span></p>
+                        <p>Rate: <span id="calcRate">0</span>% per annum</p>
+                        <p>Duration: <span id="calcDuration">0</span> months</p>
+                        <p class="interest-result">Interest: <span id="calcInterest">₹0.00</span></p>
+                        <p class="interest-result">Total: <span id="calcTotal">₹0.00</span></p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description/Notes</label>
+                        <textarea id="description" placeholder="Add any notes about this transaction" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Payment Status</label>
+                        <select id="paymentStatus">
+                            <option value="pending">Pending</option>
+                            <option value="paid">Paid</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="paymentDateGroup" style="display: none;">
+                        <label>Payment Date</label>
+                        <input type="datetime-local" id="paymentDate">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Add Transaction</button>
+                </form>
+            </div>
+
+            <div class="table-section">
+                <h2>
+                    <span>Transaction History</span>
+                    <button class="btn btn-export" onclick="exportToCSV()">Export CSV</button>
+                </h2>
+
+                <div class="filters">
+                    <select id="filterType" onchange="filterTransactions()">
+                        <option value="">All Types</option>
+                        <option value="debit">Debit</option>
+                        <option value="credit">Credit</option>
+                    </select>
+                    <select id="filterStatus" onchange="filterTransactions()">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="paid">Paid</option>
+                    </select>
+                    <input type="text" id="filterPerson" placeholder="Filter by person" onkeyup="filterTransactions()">
+                </div>
+
+                <div class="table-wrapper">
+                    <table id="transactionTable">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Type</th>
+                                <th>Person</th>
+                                <th>Amount</th>
+                                <th>Interest</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr>
+                                <td colspan="8" class="empty-state">
+                                    <p>No transactions yet. Add one to get started!</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h2>Summary</h2>
+            <div id="summaryStats"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Transaction</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label>Amount (₹)</label>
+                    <input type="number" id="editAmount" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Payment Status</label>
+                    <select id="editPaymentStatus">
+                        <option value="pending">Pending</option>
+                        <option value="paid">Paid</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="editDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Payment Date</label>
+                    <input type="datetime-local" id="editPaymentDate">
+                </div>
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
